@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Spin Match</title>
+<meta name="description" content="Same shape or mirror? Spin it in your head. A 3D mental rotation game. Works offline.">
+<meta name="theme-color" content="#2D3348">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spin Match">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+
+<!-- Home -->
+<section id="home" class="screen active">
+  <a class="all-games" href="https://vinayakj009.github.io/">← All games</a>
+  <button id="gearBtn" class="icon-btn gear-btn" aria-label="Settings">⚙️</button>
+  <header class="home-head">
+    <div id="homeShape" class="logo" aria-hidden="true"></div>
+    <h1>Spin Match</h1>
+    <p class="tagline">Same shape or mirror? Spin it in your head.</p>
+  </header>
+  <div class="level-card">
+    <div class="level-label">Level</div>
+    <div class="level-line"><span id="homeLevel" class="level-num">1</span><span class="level-of">of 50</span></div>
+    <div id="homeLevelNote" class="level-note"></div>
+  </div>
+  <button id="startBtn" class="big-btn">Play ▶</button>
+  <button id="homeStats" class="home-stats" aria-label="Open stats">
+    <div>Best score <b id="statBest">0</b> · Highest level <b id="statHigh">1</b></div>
+    <div>Best streak <b id="statStreak">0</b> · <span id="statToday">Today: 0 min played</span></div>
+  </button>
+</section>
+
+<!-- Play -->
+<section id="play" class="screen">
+  <div class="topbar">
+    <button id="homeBtn" class="icon-btn" aria-label="Stop playing">🏠</button>
+    <div class="timer">
+      <div class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
+      <div id="timerText" class="timer-text">60</div>
+    </div>
+    <div id="levelBadge" class="level-badge">L1</div>
+  </div>
+  <div class="statusbar">
+    <div class="score">⭐ <span id="scoreText">0</span></div>
+    <div id="streak" class="streak">🔥 <span id="streakNum">0</span><span class="row-word"> in a row</span></div>
+    <button id="upBtn" class="up-btn" hidden>↑ Level 2</button>
+    <div id="nextNote" class="next-note"></div>
+  </div>
+  <div id="arena" class="arena">
+    <div class="target-wrap">
+      <div id="target" class="target" aria-label="The shape to find">
+        <div id="peekHint" class="peek-hint">✋ drag to turn</div>
+      </div>
+      <div id="practiceNote" class="practice-note" hidden>Practice: no clock. Find the same shape, turned around.</div>
+    </div>
+    <div class="choices-wrap">
+      <div id="choices" class="choices"></div>
+      <div class="window-track" id="windowTrack"><div id="windowBar" class="window-bar"></div></div>
+      <div id="message" class="message"></div>
+    </div>
+    <div id="float" class="float"></div>
+    <div id="burst" class="burst"></div>
+  </div>
+</section>
+
+<!-- Run summary -->
+<section id="summary" class="screen">
+  <div class="summary-card">
+    <div id="sumEmoji" class="overlay-emoji">⏱</div>
+    <h2 id="sumTitle">Time's up!</h2>
+    <div class="sum-score"><span id="sumScore">0</span><small>points</small></div>
+    <div id="sumBadges" class="sum-badges"></div>
+    <dl class="sum-grid">
+      <div><dt>Level reached</dt><dd id="sumLevel">1</dd></div>
+      <div><dt>Puzzles answered</dt><dd id="sumCards">0</dd></div>
+      <div><dt>Accuracy</dt><dd id="sumAcc">–</dd></div>
+      <div><dt>Average answer</dt><dd id="sumRt">–</dd></div>
+      <div><dt>Mirrors caught</dt><dd id="sumMirror">–</dd></div>
+      <div><dt>Best streak</dt><dd id="sumStreak">0</dd></div>
+    </dl>
+    <button id="againBtn" class="big-btn">Play again ▶</button>
+    <button id="sumHome" class="ghost-btn">Home</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="screen">
+  <div class="settings-head">
+    <button id="settingsBack" class="icon-btn" aria-label="Back">←</button>
+    <h2>Settings</h2>
+  </div>
+  <div class="settings-body">
+    <button id="openStats" class="wide-btn">📊 Stats</button>
+
+    <h3>Start level</h3>
+    <div id="levelGrid" class="level-grid"></div>
+    <p id="levelPickInfo" class="hint"></p>
+    <div id="levelDetail" class="level-detail"></div>
+    <p class="hint">Unlock the next level with 10 right answers at that level in one run. Levels 1 to 5 never take time away for a mistake.</p>
+
+    <h3>Options</h3>
+    <label class="toggle"><input type="checkbox" id="optSound"> Sounds</label>
+    <label class="toggle"><input type="checkbox" id="optMotion"> Reduce motion (no spinning, no replay turn)</label>
+
+    <h3>Install the app</h3>
+    <button id="installBtn" class="wide-btn">📲 Install app</button>
+    <p id="installHint" class="hint"></p>
+
+    <h3>Reset</h3>
+    <button id="resetBtn" class="danger-btn">Reset stats</button>
+    <p class="hint">Clears scores, streaks, run history, practice time and unlocked levels.</p>
+
+    <h3>About</h3>
+    <p class="hint">Spin Match trains spatial reasoning: turning a 3D object in your head, and telling an object from its mirror image. It is based on the classic mental rotation test, where the time to answer grows with how far a shape is turned. With practice that cost shrinks: watch the angle cost in Stats.</p>
+    <p class="hint" id="offlineState">Checking offline status…</p>
+    <p><button id="rerunSetup" class="link-btn">Run setup again</button></p>
+  </div>
+</section>
+
+<!-- Stats -->
+<section id="stats" class="screen">
+  <div class="settings-head">
+    <button id="statsBack" class="icon-btn" aria-label="Back">←</button>
+    <h2>Stats</h2>
+  </div>
+  <div class="settings-body">
+    <div class="stat-tiles">
+      <div><b id="stBest">0</b><span>Best score</span></div>
+      <div><b id="stHigh">1</b><span>Highest level</span></div>
+      <div><b id="stStreak">0</b><span>Best streak</span></div>
+      <div><b id="stRuns">0</b><span>Runs</span></div>
+    </div>
+    <div class="stat-tiles three">
+      <div><b id="stAcc">–</b><span>Accuracy</span></div>
+      <div><b id="stRt">–</b><span>Average answer</span></div>
+      <div><b id="stMirror">–</b><span>Mirrors caught</span></div>
+    </div>
+
+    <h3>Angle cost</h3>
+    <div id="angleBars" class="op-bars"></div>
+    <p class="hint">Average time for a right answer, by how far the matching shape was turned. Bigger turns take longer; with practice the bars even out.</p>
+
+    <h3>Accuracy by cubes</h3>
+    <div id="cubeBars" class="op-bars"></div>
+    <p class="hint"><b>Mirrors caught</b> is how often you didn't fall for a mirror shape when one was there.</p>
+
+    <h3>Last 30 days</h3>
+    <div id="historyChart" class="history-chart"></div>
+    <p id="historyDetail" class="hint history-detail"></p>
+    <p id="historyTotals" class="hint"></p>
+
+    <h3>Recent runs</h3>
+    <table class="run-table">
+      <thead><tr><th>When</th><th>Score</th><th>Level</th><th>Right</th><th>Avg</th></tr></thead>
+      <tbody id="runRows"></tbody>
+    </table>
+    <p id="noRuns" class="hint">No runs yet. Press Play on the home screen.</p>
+  </div>
+</section>
+
+<!-- First-run setup -->
+<section id="setup" class="screen">
+  <div class="setup-card">
+    <p class="setup-step">How to play</p>
+    <h2>Find the same shape, turned around</h2>
+    <div id="setupShape" class="setup-shape" aria-label="A shape you can drag to turn"><span class="peek-hint">✋ drag to turn</span></div>
+    <ol class="how">
+      <li>A shape made of cubes sits at the top. Below it are a few more.</li>
+      <li>Exactly one of them is the <b>same shape, just turned</b>. Tap it (keys 1 to 4 work too).</li>
+      <li>Watch out for its <b>mirror image</b> 🪞: it looks close, but no turn can make it match.</li>
+      <li>Right answers add time and points, and build a streak 🔥</li>
+    </ol>
+    <button id="setupPractice" class="big-btn">Try 4 puzzles ▶</button>
+    <button id="setupSkip" class="link-btn">Skip</button>
+  </div>
+</section>
+
+<!-- No WebGL -->
+<section id="nogl" class="screen">
+  <div class="setup-card">
+    <div class="overlay-emoji">😕</div>
+    <h2>3D isn't available</h2>
+    <p class="hint">Spin Match needs WebGL to draw the shapes, and this browser or device doesn't offer it. Try a newer browser, or turn on hardware acceleration in the browser settings.</p>
+    <a class="big-btn link-like" href="https://vinayakj009.github.io/">← All games</a>
+  </div>
+</section>
+
+<!-- Level-up popup -->
+<div id="levelOverlay" class="overlay">
+  <div class="overlay-card">
+    <div id="lvlEmoji" class="overlay-emoji">🎉</div>
+    <h2 id="lvlTitle">Level 2 unlocked!</h2>
+    <p id="lvlText"></p>
+    <div id="lvlExample" class="mirror-pair" hidden></div>
+    <div class="ask-btns">
+      <button id="lvlGo" class="big-btn">Go to level 2</button>
+      <button id="lvlStay" class="ghost-btn">Stay on level 1</button>
+    </div>
+    <p class="key-hint">Enter: go · Esc: stay</p>
+  </div>
+</div>
+
+<!-- Yes / No popup (stop playing?, paused) -->
+<div id="askOverlay" class="overlay ask-overlay">
+  <div class="overlay-card">
+    <div id="askEmoji" class="overlay-emoji">⏸️</div>
+    <h2 id="askTitle">Paused</h2>
+    <p id="askText"></p>
+    <div class="ask-btns">
+      <button id="askYes" class="big-btn">Continue ▶</button>
+      <button id="askNo" class="ghost-btn" hidden>Stop</button>
+    </div>
+  </div>
+</div>
+
+<script src="levels.js"></script>
+<script src="shapes.js"></script>
+<script src="engine.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
